@@ -38,9 +38,8 @@ nav a:hover{background:var(--pinkS)}
 
 /* hero */
 .hero,.solo{position:relative;overflow:hidden;isolation:isolate;
-  background:radial-gradient(40% 50% at 12% 18%,rgba(255,255,255,.32),rgba(255,255,255,0) 70%),linear-gradient(180deg,#ff4f93 0%,#ff6aa5 45%,#ff8dbb 75%,#ffb3d2 100%)}
+  background:linear-gradient(180deg,#ffb3c9 0%,#ff8fb8 18%,#e46aa8 38%,#8a4fa8 60%,#2d2470 82%,#0e1030 100%)}
 /* 밝은 분홍 바닥 */
-.hero::before,.solo::before{content:"";position:absolute;left:-12%;right:-12%;bottom:-26%;height:46%;border-radius:50%;background:radial-gradient(ellipse at 50% 30%,#ffd9e9,#ffbad6 60%,#ffa0c6);box-shadow:inset 0 10px 40px rgba(255,255,255,.4);z-index:0;pointer-events:none}
 .sky{position:absolute;inset:0;pointer-events:none;z-index:0}
 .solo .wrap{position:relative;z-index:1}
 /* 떠다니는 풍선·별·응원봉 */
@@ -302,6 +301,60 @@ a.cimg:focus-visible{outline:3px solid var(--pink);outline-offset:-3px}
 @media(max-width:700px){.sstats{grid-template-columns:repeat(2,minmax(0,1fr))}.pills span{font-size:11px}.zones,.grid{grid-template-columns:repeat(2,minmax(0,1fr))}nav{display:none}.chips{grid-template-columns:repeat(2,minmax(0,1fr))}.tools{width:100%}.tools input{flex:1}}
 @media(max-width:480px){.grid,.why,.steps,.usage .wrap{grid-template-columns:1fr}.unl{grid-template-columns:1fr 1fr}.feat{grid-template-columns:minmax(0,1fr) 76px}.zones{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== 노을 → 밤 공연장 테마 ===== */
+.cloud{position:absolute;border-radius:50%;filter:blur(30px);background:rgba(255,230,240,.5);animation:cdrift 14s ease-in-out infinite alternate}
+@keyframes cdrift{to{transform:translateX(30px)}}
+.nstar{position:absolute;border-radius:50%;background:#fff;animation:ntw var(--d) ease-in-out infinite;animation-delay:var(--w)}
+@keyframes ntw{0%,100%{opacity:.15;transform:scale(.6)}50%{opacity:1;transform:scale(1.25)}}
+.sea{position:absolute;left:0;right:0;bottom:0;height:120px}
+.bok{position:absolute;border-radius:50%;filter:blur(1px);opacity:.9;animation:nbob var(--d) ease-in-out infinite alternate;animation-delay:var(--w)}
+@keyframes nbob{from{transform:translateY(0)}to{transform:translateY(-12px)}}
+.hstars,#nstars{position:absolute;inset:0}
+/* 타이틀 라벨: 꿈별 배경도 같은 라즈베리 */
+.lb .l{color:#d81b63}
+.lb b{background:#d81b63;color:#fff}
+.hero .btn.dark,.solo .btn.dark{background:#ff2d82;border-color:#ff2d82;box-shadow:0 5px 0 #b80f4c,0 0 26px rgba(255,45,130,.5)}
+.hero .btn:not(.dark),.solo .btn:not(.dark){color:#d81b63}
+.hero .btn:active,.solo .btn:active{box-shadow:0 1px 0 #b80f4c}
+.hero .total .bar i{background:linear-gradient(90deg,#ff8cc0,#ff2d82)}
+.hero .total .row b{color:#d81b63}
+.hero p.lead,.solo p.intro{text-shadow:0 1px 10px rgba(60,10,70,.45)}
+.ticker{background:linear-gradient(90deg,#3fd6c3,#8a7bff,#ff6fb5)}
+
+/* 아래쪽: 응원봉 바다 */
+body{background:#0e1030}
+.night{position:relative;isolation:isolate;color:#fff;background:linear-gradient(180deg,#0e1030 0%,#151846 50%,#1f1550 100%);padding-bottom:0}
+.nfx{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.night .sea{bottom:58px}
+.night h2{font-family:'Black Han Sans',"Noto Sans KR",sans-serif;font-weight:400;letter-spacing:.01em;text-shadow:0 0 16px rgba(160,180,255,.5)}
+.night .sub,.night .note,.night .empty{color:#b6bde0}
+.night .stage,.night .soft,.night .usage{background:transparent}
+.night .why div,.night .steps div,.night .unl div,.night details,.night .usage .u{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);box-shadow:none;backdrop-filter:blur(6px)}
+.night .why h3{color:#ff8cc4}.night .why p,.night .steps p,.night .unl small,.night details p,.night .usage .u span{color:#b6bde0}
+.night .steps b{box-shadow:0 0 14px rgba(255,79,159,.6);background:#ff4f9f}
+.night .unl div.cur{border-color:#ff4f9f;box-shadow:0 0 0 2px rgba(255,79,159,.35),0 0 24px rgba(255,79,159,.35)}
+.night .unl .cnt{color:#ff9cc9}
+.night .unl .last{background:linear-gradient(135deg,#ff4f9f,#8a7bff);border:0}
+.night .unl .last h4,.night .unl .last small,.night .unl .last .cnt{color:#fff}
+.night summary{color:#fff}
+.night .tools input{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);color:#fff}
+.night .tools input::placeholder{color:#9aa1c8}
+.night .tools button{background:transparent;border-color:rgba(255,255,255,.5);color:#fff}
+.night .filters button{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.22);color:#fff}
+.night .filters button.on{background:#ff4f9f;border-color:#ff4f9f;box-shadow:0 0 16px rgba(255,79,159,.5)}
+.night .card{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.35);backdrop-filter:blur(6px);color:#fff}
+.night .cb .meta,.night .cb .wk,.night .cb .tog{color:#b6bde0}
+.night .cb .bar{background:rgba(255,255,255,.12)}.night .cb .bar i{box-shadow:0 0 10px var(--c)}
+.night .wkb u{background:rgba(255,255,255,.18)}.night .wkb u.l{background:#ff4f9f}
+.night .acts .sk{background:transparent;border-color:#ff4f9f;color:#ff9cc9}
+.night .acts .sk:disabled{color:rgba(255,255,255,.35);border-color:rgba(255,255,255,.15)}
+.night .acts .lt{background:#ff4f9f;box-shadow:0 0 18px rgba(255,79,159,.5)}
+.night .cb h3 a:hover{color:#ff9cc9}
+.night .skel{background:linear-gradient(90deg,rgba(255,255,255,.05) 25%,rgba(255,255,255,.12) 50%,rgba(255,255,255,.05) 75%)!important;background-size:200% 100%!important}
+.night .zone{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
+.night .stg{background:linear-gradient(rgba(255,255,255,.1),rgba(255,255,255,.03));border-color:rgba(255,255,255,.18)}
+.night footer{background:rgba(5,6,25,.6);position:relative}
 </style>
 </head>
 <body>
@@ -322,11 +375,9 @@ a.cimg:focus-visible{outline:3px solid var(--pink);outline-offset:-3px}
       <symbol id="starB" viewBox="0 0 24 24"><path d="M12 1.5l3.1 6.6 7.2.9-5.3 5 1.4 7.2L12 17.7l-6.4 3.5 1.4-7.2-5.3-5 7.2-.9z" fill="url(#sg)" stroke="#fff" stroke-width="1" stroke-linejoin="round"/></symbol>
       <symbol id="stick" viewBox="0 0 120 300"><circle cx="60" cy="58" r="52" fill="url(#lgr)" stroke="#fff" stroke-width="4"/><use href="#st4" x="36" y="34" width="48" height="48" fill="#ff4f93"/><rect x="46" y="108" width="28" height="18" rx="6" fill="#ff7eb3"/><rect x="40" y="124" width="40" height="150" rx="18" fill="url(#hd)"/><rect x="52" y="150" width="16" height="10" rx="5" fill="#ff7eb3"/></symbol>
     </defs></svg>
-    <div class="fly m-hide" style="left:44%;top:7%;animation-delay:-1.2s"><div class="bal" style="--w:62px"></div></div>
-    <div class="fly" style="right:1.5%;top:5%;--r:8deg;animation-delay:-3s"><svg width="70" height="78" viewBox="0 0 100 110"><use href="#heartB"/></svg></div>
-    <div class="fly m-hide" style="left:2%;bottom:14%;animation-delay:-.6s"><div class="bal" style="--w:50px"></div></div>
-    <div class="fly" style="right:2%;bottom:7%;--r:-10deg;animation-delay:-2s"><svg width="64" height="64" viewBox="0 0 24 24"><use href="#starB"/></svg></div>
-    <div class="fly m-hide" style="left:45%;bottom:5%;--r:-8deg;animation-delay:-2.6s"><div class="lglow"></div><svg width="58" height="145" viewBox="0 0 120 300" style="position:relative"><use href="#stick"/></svg></div>
+    <i class="cloud" style="left:4%;top:5%;width:42%;height:110px"></i><i class="cloud" style="right:0;top:16%;width:36%;height:80px;animation-delay:-6s"></i>
+    <div class="hstars" id="hstars"></div>
+    <div class="sea" id="hsea"></div>
     <div class="sparks" id="sparks"></div>
   </div>
   <div class="wrap">
@@ -360,6 +411,7 @@ a.cimg:focus-visible{outline:3px solid var(--pink);outline-offset:-3px}
   </div>
 </section>
 
+<div class="night" id="night"><div class="nfx" aria-hidden="true"><div id="nstars"></div><div class="sea" id="nsea"></div></div>
 <section class="stage band" id="stage"><div class="wrap">
   <h2>지금 공연장 객석</h2>
   <p class="sub">구역을 누르면 그 팬덤의 응원봉을 켤 수 있어요.</p>
@@ -418,6 +470,7 @@ a.cimg:focus-visible{outline:3px solid var(--pink);outline-offset:-3px}
 </div></section>
 
 <footer><div class="wrap"><span>한국소아암재단 · 모두의 콘서트</span><span id="foot"></span></div></footer>
+</div>
 
 <div class="mask" id="mask" role="dialog" aria-modal="true" aria-labelledby="mTitle">
   <div class="modal">
@@ -682,9 +735,19 @@ $('#q').addEventListener('input',renderGrid);
 $('#shuf').addEventListener('click',()=>{order.sort(()=>Math.random()-.5);renderGrid();});
 let auto=setInterval(()=>{if(solo||document.hidden||$('#mask').classList.contains('open')||FEAT.length<2)return;feat=FEAT[(FEAT.indexOf(feat)+1)%FEAT.length];renderFeat();},7000);
 
+/* 밤하늘 별 + 응원봉 바다 */
+(()=>{const R=(a,b)=>a+Math.random()*(b-a);
+  const LS=['#ff6fb5','#8b7cf6','#4ade80','#60a5fa','#facc15','#2dd4bf','#fb923c','#f25757','#c084fc'];
+  const stars=(n,fade)=>{let h='';for(let i=0;i<n;i++){const s=R(1.5,3.4),y=R(0,96);h+=`<i class="nstar" style="left:${R(0,100).toFixed(1)}%;top:${y.toFixed(1)}%;width:${s.toFixed(1)}px;height:${s.toFixed(1)}px;${fade?`opacity:${Math.max(0,(y-30)/60).toFixed(2)};`:''}--d:${R(1.6,4).toFixed(2)}s;--w:${(-R(0,4)).toFixed(2)}s"></i>`}return h};
+  const sea=n=>{let h='';for(let i=0;i<n;i++){const s=R(8,20),c=LS[i%LS.length];h+=`<i class="bok" style="left:${R(-2,100).toFixed(1)}%;bottom:${R(-10,70).toFixed(0)}px;width:${s.toFixed(0)}px;height:${s.toFixed(0)}px;background:${c};box-shadow:0 0 ${s.toFixed(0)}px ${c};--d:${R(1.5,3.5).toFixed(2)}s;--w:${(-R(0,3)).toFixed(2)}s"></i>`}return h};
+  const set=(id,h)=>{const e=document.getElementById(id);if(e)e.innerHTML=h};
+  const narrow=innerWidth<700;
+  set('hstars',stars(narrow?35:70,true));set('hsea',sea(narrow?30:60));
+  set('nstars',stars(narrow?80:160,false));set('nsea',sea(narrow?40:90));
+})();
 /* 타이틀 반짝이 */
 (()=>{const box=$('#sparks');if(!box)return;let h='';
-  for(let i=0;i<18;i++){const big=i%6===0,sz=big?26+Math.random()*14:9+Math.random()*13;
+  for(let i=0;i<10;i++){const big=i%5===0,sz=big?26+Math.random()*14:9+Math.random()*13;
     h+=`<svg class="spark${i%3===0?' y':''}" viewBox="0 0 24 24" style="left:${(Math.random()*97).toFixed(1)}%;top:${(Math.random()*92).toFixed(1)}%;width:${sz.toFixed(0)}px;height:${sz.toFixed(0)}px;--d:${(2+Math.random()*2.8).toFixed(2)}s;--w:${(-Math.random()*4).toFixed(2)}s"><use href="#st4"/></svg>`;}
   box.innerHTML=h;})();
 if(EMBED){

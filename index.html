@@ -727,11 +727,11 @@ async function shake(id,btn){
   document.querySelectorAll(`[data-s="${CSS.escape(id)}"]`).forEach(b=>b.disabled=true);
   let ok=true,already=false;
   if(API_URL){
-    try{
-      const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'shake',id,did:DID})});
-      const j=await r.json();
-      if(j&&j.ok){x.shakes=j.shakes}else if(j&&j.reason==='already'){already=true;if(j.shakes)x.shakes=j.shakes}else ok=false;
-    }catch(e){ok=false}
+    /* 먼저 POST로 보내고, 막히면(재단 내부 배포 등) JSONP 방식으로 한 번 더 보내요 */
+    let j=null;
+    try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'shake',id,did:DID})});j=await r.json();}catch(e){j=null}
+    if(!j){try{j=await jsonp(API+(API.includes('?')?'&':'?')+'action=shake&id='+encodeURIComponent(id)+'&did='+encodeURIComponent(DID))}catch(e){j=null}}
+    if(j&&j.ok){x.shakes=j.shakes}else if(j&&j.reason==='already'){already=true;if(j.shakes)x.shakes=j.shakes}else ok=false;
   }else x.shakes++;
   shaking.delete(id);
   if(!ok){document.querySelectorAll(`[data-s="${CSS.escape(id)}"]`).forEach(b=>b.disabled=false);toast('연결이 불안정해요. 잠시 후 다시 눌러 주세요');return;}

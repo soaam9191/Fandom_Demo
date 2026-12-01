@@ -98,12 +98,23 @@ nav a:hover{background:var(--pinkS)}
 .vm .star{position:absolute;left:18px;width:30px;height:30px;margin-left:-15px;transform:translateY(50%);transition:bottom .9s cubic-bezier(.2,.9,.3,1.2);filter:drop-shadow(0 0 8px #ffd84d)}
 .meterBox .next{font-size:11px;text-align:center;margin-top:8px;opacity:.8;line-height:1.3}
 .meterBox .next b{display:block;font-size:17px;color:#fff;opacity:1}
-.chips{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.chip{background:#fff;border:2px solid transparent;border-radius:14px;padding:8px;display:flex;align-items:center;gap:8px;text-align:left;min-height:52px;box-shadow:0 4px 14px rgba(40,20,80,.08)}
+.chipbar{grid-column:1/-1;position:relative;display:grid;grid-template-columns:36px minmax(0,1fr) 36px;gap:6px;align-items:center}
+.chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;padding:4px 2px 6px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,transparent,#000 18px,#000 calc(100% - 18px),transparent)}
+.chips::-webkit-scrollbar{display:none}
+.chips .chip{flex:0 0 168px;scroll-snap-align:center;transition:transform .25s,border-color .25s,box-shadow .25s}
+.chips .chip.on{transform:translateY(-3px);box-shadow:0 8px 22px rgba(255,45,130,.35)}
+.cnav{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#d81b63;font-size:22px;line-height:1;font-weight:900;display:grid;place-items:center;box-shadow:0 4px 12px rgba(40,10,60,.2)}
+.cnav:hover{background:#fff}
+.ccount{position:absolute;right:44px;top:-22px;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 6px rgba(40,10,60,.5)}
+#fcard.swap .cap,#fcard.swap .ph{animation:fswap .5s ease-out}
+@keyframes fswap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:480px){.chips .chip{flex-basis:150px}.chipbar{grid-template-columns:30px minmax(0,1fr) 30px}.cnav{width:30px;height:30px;font-size:18px}}
+.chip{background:#fff;border:2px solid transparent;border-radius:14px;padding:8px 10px;display:flex;align-items:center;gap:8px;text-align:left;height:56px;overflow:hidden;box-shadow:0 4px 14px rgba(40,20,80,.08)}
 .chip.on{border-color:var(--pink)}
 .chip i{width:28px;height:28px;border-radius:50%;flex:none}
-.chip b{display:block;font-size:13px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chip small{font-size:11px;color:var(--mute)}
+.chip span{min-width:0;flex:1}
+.chip b{display:block;font-size:13px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip small{display:block;font-size:11px;line-height:1.3;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 /* stage */
 .stage{background:var(--night);color:#fff}
@@ -406,7 +417,12 @@ body{background:#0e1030}
         <div class="vm" id="vm"></div>
         <div class="next">다음 단계까지<b id="fNext">0%</b></div>
       </div>
-      <div class="chips" id="chips"></div>
+      <div class="chipbar">
+        <button class="cnav" id="cPrev" aria-label="이전 팬덤">‹</button>
+        <div class="chips" id="chips" role="list"></div>
+        <button class="cnav" id="cNext" aria-label="다음 팬덤">›</button>
+        <span class="ccount" id="cCount"></span>
+      </div>
     </div>
   </div>
 </section>
@@ -494,6 +510,8 @@ body{background:#0e1030}
 {
 /* ▼ Apps Script 웹앱 주소(…/exec)를 넣으세요. 비워 두면 예시 데이터로 보여요. */
 const API_URL='https://script.google.com/a/macros/soaam.net/s/AKfycbxDnyPYaHtoCKWll86xGNEvrqayuwJ6hGi-Zl9lh_-DrqNqe1mPa4PW-vpINDDk4nV1vg/exec';
+/* 재단 도메인 주소(/a/macros/soaam.net/)가 외부에서 막히면 일반 주소(/macros/s/)로 한 번 더 시도해요 */
+let API=API_URL;
 
 const ST=['리허설','오프닝','1부','2부','앙코르','커튼콜'];
 const TYPES=['전체','보이그룹','걸그룹','솔로','배우','밴드·기타'];
@@ -541,7 +559,13 @@ function build(raw){
   const list=(raw.fandoms||[]).filter(f=>f.visible!==false);
   const maxW=Math.max(1,...list.map(f=>Number(f.week)||0));
   F=list.map(f=>{const o=Object.assign({},f,{c:col(f.color),total:Number(f.total)||0,shakes:Number(f.shakes)||0,recent:Array.isArray(f.recent)?f.recent:[]});calc(o);o.w=f.week?Math.max(1,Math.ceil(f.week/maxW*5)):0;return o});
-  FEAT=F.filter(f=>f.featured).map(f=>f.id);if(!FEAT.length)FEAT=F.slice(0,4).map(f=>f.id);
+  /* 첫 화면: 모든 팬덤이 돌아가며 나와요. 접속할 때마다 순서가 무작위이고, 대표로 체크한 팬덤이 앞쪽에 와요 */
+  const shuf=a=>a.sort(()=>Math.random()-.5);
+  const ids=F.map(f=>f.id);
+  if(!FEAT.length||FEAT.length!==ids.length||FEAT.some(id=>!ids.includes(id))){
+    const keep=FEAT.filter(id=>ids.includes(id));
+    FEAT=keep.length?[...keep,...shuf(ids.filter(id=>!keep.includes(id)))]:[...shuf(F.filter(f=>f.featured).map(f=>f.id)),...shuf(F.filter(f=>!f.featured).map(f=>f.id))];
+  }
   feat=FEAT[0]||'';order=F.map(x=>x.id).sort(()=>Math.random()-.5);
 }
 
@@ -565,6 +589,18 @@ function vmeter(x){
     ST.map((s,i)=>`<span class="lab${i===x.s?' on':''}" style="bottom:${(i+.5)/6*100}%">${s}</span>`).reverse().join('')+
     `<span class="star" style="bottom:${r}%">${STAR}</span>`;
 }
+function renderChips(){
+  $('#chips').innerHTML=FEAT.map(id=>{const y=byId(id);return y?`<button class="chip" role="listitem" data-f="${esc(id)}"><i style="background:${y.c}"></i><span><b>${esc(y.name)}</b><small>${esc(y.tag||('팬덤 '+y.fan))}</small></span></button>`:''}).join('');
+  markChip(true);
+}
+function markChip(instant){
+  const box=$('#chips');let on=null;
+  box.querySelectorAll('.chip').forEach(c=>{const t=c.dataset.f===feat;c.classList.toggle('on',t);c.setAttribute('aria-current',t?'true':'false');if(t)on=c;});
+  if(on){const left=on.offsetLeft-(box.clientWidth-on.offsetWidth)/2;box.scrollTo({left:Math.max(0,left),behavior:instant?'auto':'smooth'});}
+  const i=FEAT.indexOf(feat);$('#cCount').textContent=i>=0&&FEAT.length>1?`${i+1} / ${FEAT.length}`:'';
+}
+function goFeat(step){if(!FEAT.length)return;feat=FEAT[(FEAT.indexOf(feat)+step+FEAT.length)%FEAT.length];swapFeat();}
+function swapFeat(){const c=$('#fcard');c.classList.remove('swap');void c.offsetWidth;c.classList.add('swap');renderFeat();}
 function renderFeat(){
   const x=byId(feat);if(!x)return;
   $('#fcard').style.background=bg(x.c);
@@ -576,7 +612,7 @@ function renderFeat(){
   $('#fNext').textContent=x.done?'완주!':Math.floor(x.v/48*100)+'%';
   $('#heroGoT').textContent=x.fan+' 꿈별 올리기';
   $('#vm').innerHTML=vmeter(x);
-  $('#chips').innerHTML=FEAT.map(id=>{const y=byId(id);return y?`<button class="chip${id===feat?' on':''}" data-f="${esc(id)}"><i style="background:${y.c}"></i><span><b>${esc(y.name)}</b><small>${esc(y.tag||y.fan)}</small></span></button>`:''}).join('');
+  markChip();
 }
 const seatHTML=x=>Array.from({length:48},(_,i)=>`<u class="${i<x.v?'l':''}${lastLit&&lastLit.id===x.id&&i>=lastLit.from&&i<x.v?' pop':''}"></u>`).join('');
 function renderZones(){
@@ -692,7 +728,7 @@ async function shake(id,btn){
   let ok=true,already=false;
   if(API_URL){
     try{
-      const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'shake',id,did:DID})});
+      const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'shake',id,did:DID})});
       const j=await r.json();
       if(j&&j.ok){x.shakes=j.shakes}else if(j&&j.reason==='already'){already=true;if(j.shakes)x.shakes=j.shakes}else ok=false;
     }catch(e){ok=false}
@@ -715,7 +751,7 @@ async function copyLink(){
 document.addEventListener('pointerdown',e=>{lastY=e.pageY},true);
 document.addEventListener('click',e=>{
   const o=e.target.closest('[data-o]');if(o){openM(o.dataset.o);return;}
-  const c=e.target.closest('[data-f]');if(c){feat=c.dataset.f;clearInterval(auto);renderFeat();return;}
+  const c=e.target.closest('[data-f]');if(c){feat=c.dataset.f;swapFeat();restartAuto();return;}
   const t=e.target.closest('[data-t]');if(t){filter=t.dataset.t;renderFilters();renderGrid();return;}
   const q=e.target.closest('[data-q]');if(q){qtyN=+q.dataset.q;$('#mCustom').value='';drawQty();return;}
   const s=e.target.closest('[data-s]');if(s&&!s.disabled){shake(s.dataset.s,s);return;}
@@ -733,7 +769,14 @@ $('#mGo').addEventListener('click',()=>{
 $('#heroGo').addEventListener('click',()=>openM(feat));
 $('#q').addEventListener('input',renderGrid);
 $('#shuf').addEventListener('click',()=>{order.sort(()=>Math.random()-.5);renderGrid();});
-let auto=setInterval(()=>{if(solo||document.hidden||$('#mask').classList.contains('open')||FEAT.length<2)return;feat=FEAT[(FEAT.indexOf(feat)+1)%FEAT.length];renderFeat();},7000);
+let auto=null,hold=false;
+const tickAuto=()=>{if(hold||solo||document.hidden||$('#mask').classList.contains('open')||FEAT.length<2)return;goFeat(1);};
+const restartAuto=()=>{clearInterval(auto);auto=setInterval(tickAuto,5500);};
+restartAuto();
+$('#cPrev').addEventListener('click',()=>{goFeat(-1);restartAuto();});
+$('#cNext').addEventListener('click',()=>{goFeat(1);restartAuto();});
+$('#chips').addEventListener('pointerenter',()=>{hold=true});$('#chips').addEventListener('pointerleave',()=>{hold=false});
+$('#chips').addEventListener('touchstart',()=>{hold=true;clearTimeout(window._ht);window._ht=setTimeout(()=>hold=false,6000)},{passive:true});
 
 /* 밤하늘 별 + 응원봉 바다 */
 (()=>{const R=(a,b)=>a+Math.random()*(b-a);
@@ -773,19 +816,26 @@ function show(raw){
   const fid=Q.get('f')||decodeURIComponent(location.hash.slice(1));
   solo=fid?byId(fid)||null:null;
   if(solo){$('#top').classList.add('hide');$('#solo').classList.remove('hide');document.title=solo.fan+' 응원 구역 · 모두의 콘서트';}
-  renderFilters();renderStatic();renderTicker(tickExtra);all();
+  renderFilters();renderStatic();renderTicker(tickExtra);renderChips();all();
 }
 async function getJSON(url){try{const r=await fetch(url);return await r.json()}catch(e){return await jsonp(url)}}
 async function load(){
   if(!API_URL){console.error('[모두의 콘서트] API_URL이 비어 있어요. 웹앱 주소(…/exec)를 넣어 주세요.');loadFail();return;}
-  const base=API_URL+(API_URL.includes('?')?'&':'?');
   const cached=readCache();
   if(cached)show(cached);else skeleton();
-  getJSON(base+'action=mine&did='+encodeURIComponent(DID)).then(m=>{
-    if(m&&Array.isArray(m.mine)&&m.mine.length){freshDay();m.mine.forEach(id=>{if(!store.ids.includes(String(id)))store.ids.push(String(id))});saveStore();if(F.length){renderGrid();renderSolo();}}
-  }).catch(()=>{});
-  let raw=null;try{raw=await getJSON(base+'action=data')}catch(e){}
-  if(raw&&raw.fandoms){writeCache(raw);show(raw);return;}
+  const q=u=>u+(u.includes('?')?'&':'?');
+  const cands=[...new Set([API_URL,API_URL.replace(/\/a\/macros\/[^/]+\/s\//,'/macros/s/')])];
+  let raw=null;
+  const tryF=async u=>{try{const r=await fetch(q(u)+'action=data');return await r.json()}catch(e){return null}};
+  const tryJ=async u=>{try{return await jsonp(q(u)+'action=data')}catch(e){return null}};
+  for(const step of [tryF,tryJ]){for(const u of cands){raw=await step(u);if(raw&&raw.fandoms){API=u;break}}if(raw&&raw.fandoms)break;}
+  if(raw&&raw.fandoms){
+    writeCache(raw);show(raw);
+    getJSON(q(API)+'action=mine&did='+encodeURIComponent(DID)).then(m=>{
+      if(m&&Array.isArray(m.mine)&&m.mine.length){freshDay();m.mine.forEach(id=>{if(!store.ids.includes(String(id)))store.ids.push(String(id))});saveStore();if(F.length){renderGrid();renderSolo();}}
+    }).catch(()=>{});
+    return;
+  }
   console.error('[모두의 콘서트] 데이터를 불러오지 못했어요. API_URL과 웹앱 배포 권한(모든 사용자)을 확인하세요:',API_URL);
   if(!cached)loadFail();
 }
